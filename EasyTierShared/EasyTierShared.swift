@@ -1,9 +1,21 @@
+import Foundation
 @preconcurrency import NetworkExtension
 import os
 
-public let APP_BUNDLE_ID: String = "cn.easytier"
-public let APP_GROUP_ID: String = "group.cn.easytier"
-public let ICLOUD_CONTAINER_ID: String = "iCloud.cn.easytier"
+private func configuredString(_ key: String, fallback: String) -> String {
+    if let value = Bundle.main.object(forInfoDictionaryKey: key) as? String,
+       !value.isEmpty,
+       !value.contains("$(") {
+        return value
+    }
+    return fallback
+}
+
+public let APP_BUNDLE_ID: String = configuredString("ETAppBundleID", fallback: "cn.easytier")
+public let APP_GROUP_ID: String = configuredString("ETAppGroupID", fallback: "group.cn.easytier")
+public let ICLOUD_CONTAINER_ID: String = "iCloud.\(APP_BUNDLE_ID)"
+private let STABLE_TUNNEL_BUNDLE_ID: String = configuredString("ETStableTunnelBundleID", fallback: "\(APP_BUNDLE_ID).tunnel")
+private let PREVIEW_TUNNEL_BUNDLE_ID: String = configuredString("ETPreviewTunnelBundleID", fallback: "\(APP_BUNDLE_ID).tunnel.preview")
 public let LOG_FILENAME: String = "easytier.log"
 
 public enum LogLevel: String, Codable, CaseIterable {
@@ -50,8 +62,8 @@ public enum EasyTierCoreVersion: String, Codable, CaseIterable, Identifiable, Se
 
     public var providerBundleIdentifier: String {
         switch self {
-        case .stable: return "\(APP_BUNDLE_ID).tunnel"
-        case .preview: return "\(APP_BUNDLE_ID).tunnel.preview"
+        case .stable: return STABLE_TUNNEL_BUNDLE_ID
+        case .preview: return PREVIEW_TUNNEL_BUNDLE_ID
         }
     }
 
