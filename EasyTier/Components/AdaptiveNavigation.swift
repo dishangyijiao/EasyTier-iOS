@@ -87,6 +87,8 @@ private struct ColumnGutter: ViewModifier {
                 Color.clear.frame(width: extra)
             }
             .background {
+                // LOCAL PATCH: iOS 27.1 SDK API, guarded so Xcode 26 (Swift 6.2) can still build.
+#if compiler(>=6.4)
                 if #available(iOS 27.1, macOS 27.1, *) {
                     GeometryReader { proxy in
                         let margins = proxy.contentMargins(for: .container, edges: edge == .leading ? .leading : .trailing)
@@ -96,6 +98,7 @@ private struct ColumnGutter: ViewModifier {
                         }
                     }
                 }
+#endif
             }
 #endif
     }
